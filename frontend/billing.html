@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing - Inventory Management</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .line-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .btn-remove {
+            background: none;
+            color: #dc2626;
+            font-size: 1.25rem;
+            padding: 0 8px;
+        }
+        .invoice-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            padding-top: 12px;
+            margin-top: 8px;
+            border-top: 2px solid #e5e7eb;
+        }
+        .empty-hint {
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+        .add-item-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .add-item-row select {
+            flex: 1;
+        }
+        .add-item-row input {
+            width: 80px;
+        }
+        .detail-header {
+             display: flex;
+             justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .detail-header strong {
+             font-size: 1.125rem;
+             margin-right: 8px;
+        }
+
+        .detail-meta {
+          text-align: right;
+          font-size: 0.875rem;
+          color: #6b7280;
+        }
+
+        .detail-table {
+          margin: 16px 0;
+          box-shadow: none;
+          border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">Inventory Dashboard</div>
+        <div class="navbar-links">
+            <a href="index.html">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="billing.html">Billing</a>
+        </div>
+        <div class="navbar-user">
+            <span id="user-email"></span>
+            <span id="role-badge" class="badge" style="display: none;"></span>
+            <button onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Billing</h1>
+            <button onclick="openInvoiceForm()">+ New Invoice</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="invoices-tbody">
+                <tr><td colspan="7">Loading...</td></tr>
+            </tbody>
+        </table>
+    </main>
+
+    <div id="invoice-modal" class="modal-overlay">
+        <div class="modal">
+            <h2>New Invoice</h2>
+
+            <form id="invoice-form" onsubmit="handleInvoiceFormSubmit(event)">
+                <div class="form-group">
+                    <label for="customer-name">Customer Name (optional)</label>
+                    <input type="text" id="customer-name">
+                </div>
+
+                <div class="form-group">
+                    <label>Add Product</label>
+                    <div class="add-item-row">
+                        <select id="product-select"></select>
+                        <input type="number" id="line-item-quantity" min="1" placeholder="Qty">
+                        <button type="button" onclick="addLineItem()">Add</button>
+                    </div>
+                </div>
+
+                <div id="line-items-list"></div>
+
+                <div class="invoice-total-row">
+                    <span>Total</span>
+                    <span id="invoice-total">$0.00</span>
+                </div>
+
+                <div id="invoice-form-error" class="error-message"></div>
+
+                <div class="modal-actions">
+                    <button type="button" onclick="closeInvoiceForm()" class="btn-secondary">Cancel</button>
+                    <button type="submit">Create Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+<div id="detail-modal" class="modal-overlay">
+    <div class="modal">
+        <div id="detail-modal-body"></div>
+        <div class="modal-actions">
+            <button type="button" onclick="closeDetailModal()" class="btn-secondary">Close</button>
+        </div>
+    </div>
+</div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/billing.js"></script>
+    <script>
+        requireAuth();
+
+        (async function init() {
+            try {
+                const user = await api.get("/auth/me");
+                document.getElementById("user-email").textContent = user.email;
+                const roleBadge = document.getElementById("role-badge");
+                roleBadge.textContent = user.role;
+                roleBadge.className = `badge badge-${user.role}`;
+                roleBadge.style.display = "inline-block";
+                } catch (error) {
+                console.error("Failed to load user:", error);
+            }
+
+            await loadAndRenderInvoices();
+        })();
+    </script>
+</body>
+</html>

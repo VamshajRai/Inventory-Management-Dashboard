@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Inventory Management</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+    
+ 
+    <nav class="navbar">
+        <div class="navbar-brand">Inventory Dashboard</div>
+        <div class="navbar-links">
+            <a href="index.html">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="billing.html">Billing</a>
+        </div>
+        <div class="navbar-user">
+            <span id="user-email"></span>
+            <span id="role-badge" class="badge" style="display: none;"></span>
+            <button onclick="handleLogout()">Logout</button>
+        </div>
+       
+    </nav>
+
+    <main class="main-content">
+        <h1>Dashboard</h1>
+
+     
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <p id="total-products" class="stat-number">—</p>
+            </div>
+            <div class="stat-card stat-card-warning">
+                <h3>Low Stock Items</h3>
+                <p id="low-stock-count" class="stat-number">—</p>
+            </div>
+        </div>
+
+       <section class="alerts-section">
+    <h2>Low Stock Alerts</h2>
+    <div id="low-stock-list">
+        <p>Loading...</p>
+    </div>
+</section>
+
+     <section class="alerts-section">
+        <h2>Unpaid Invoices</h2>
+           <div id="unpaid-invoices-list">
+                   <p>Loading...</p>
+             </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/products.js"></script>
+<script>
+    requireAuth();
+
+    (async function loadDashboard() {
+        try {
+            const user = await api.get("/auth/me");
+            document.getElementById("user-email").textContent = user.email;
+
+            const products = await fetchProducts();
+            document.getElementById("total-products").textContent = products.length;
+
+            const lowStock = await fetchLowStockAlerts();
+            document.getElementById("low-stock-count").textContent = lowStock.length;
+
+            const listEl = document.getElementById("low-stock-list");
+
+            if (lowStock.length === 0) {
+                listEl.innerHTML = "<p>No low stock items right now.</p>";
+            } else {
+                listEl.innerHTML = lowStock.map(product => `
+                    <div class="alert-item">
+                        <strong>${product.name}</strong> (SKU: ${product.sku}) —
+                        only ${product.quantity} left (threshold: ${product.low_stock_threshold})
+                    </div>
+                `).join("");
+            }
+
+            const invoices = await api.get("/invoices/");
+            const unpaid = invoices.filter(inv => inv.status === "pending");
+            const unpaidListEl = document.getElementById("unpaid-invoices-list");
+
+            if (unpaid.length === 0) {
+                unpaidListEl.innerHTML = "<p>No unpaid invoices.</p>";
+            } else {
+                const sorted = [...unpaid].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                unpaidListEl.innerHTML = sorted.map(invoice => `
+                    <div class="alert-item alert-item-unpaid">
+                        <div>
+                            <strong>Invoice #${invoice.id}</strong> — ${invoice.customer_name || "No customer name"}
+                            <div style="font-size: 0.8125rem; color: #6b7280;">${formatDate(invoice.created_at)}</div>
+                        </div>
+                        <div style="font-weight: 700;">${formatCurrency(invoice.total_amount)}</div>
+                    </div>
+                `).join("");
+            }
+
+        } catch (error) {
+            console.error("Failed to load dashboard:", error);
+        }
+    })();
+</script>
+</body>
+</html>

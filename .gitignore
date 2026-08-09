@@ -1,0 +1,26 @@
+# Environment variables — NEVER commit real secrets
+.env
+backend/.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Alembic — keep migration files, ignore nothing here actually
+# (migrations SHOULD be committed — they're part of your schema history)
+
+# IDE
+.vscode/
+*.swp
+
+# OS-specific junk files
+.DS_Store
+Thumbs.db
+
+# Node (if you ever add frontend build tooling later)
+node_modules/
+
+# Logs
+*.log

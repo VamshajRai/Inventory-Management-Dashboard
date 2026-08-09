@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Inventory Dashboard</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        :root {
+    --ink: #1a1c1e;
+    --ink-soft: #5a6068;
+    --paper: #f4f2ec;
+    --surface: #ffffff;
+    --line: #e6e3da;
+    --teal: #0d5c56;
+    --teal-dark: #0a4a45;
+}
+
+body {
+    background: var(--paper);
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.login-container {
+    max-width: 380px;
+    margin: 100px auto;
+    background: var(--surface);
+    padding: 36px 32px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -12px rgba(20,20,20,0.12);
+}
+
+h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+p.subtitle {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    margin-bottom: 26px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder {
+    color: #a3a8ae;
+}
+
+input:hover {
+    border-color: #c7c3b8;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(13,92,86,0.12);
+}
+
+button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px;
+    background: var(--teal);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+}
+
+button:hover {
+    background: var(--teal-dark);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.hint {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 5px;
+}
+
+.switch-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+}
+
+.switch-link a {
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.switch-link a:hover {
+    text-decoration: underline;
+}
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Create Account</h1>
+        <p class="subtitle">Sign up to start managing your inventory</p>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+               
+                <div class="hint">At least 8 characters, one number, one uppercase letter</div>
+            </div>
+
+            <div id="error-message" class="error-message"></div>
+
+            <button type="submit" id="register-btn">Create Account</button>
+        </form>
+
+        <div class="switch-link">
+            Already have an account? <a href="login.html">Log in</a>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

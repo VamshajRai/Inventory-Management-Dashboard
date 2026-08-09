@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Products - Inventory Management</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">Inventory Dashboard</div>
+        <div class="navbar-links">
+            <a href="index.html">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="billing.html">Billing</a>
+        </div>
+        <div class="navbar-user">
+            <span id="user-email"></span>
+            <span id="role-badge" class="badge" style="display: none;"></span>
+            <button onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+    <div class="page-header">
+        <h1>Products</h1>
+      <div>
+        <button onclick="exportProductsToCSV()" class="btn-secondary">Export CSV</button>
+        <button onclick="openCreateForm()" id="add-product-btn" style="display: none;">+ Add Product</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Search by name or SKU..." oninput="handleFilterChange()">
+
+        <select id="category-filter" onchange="handleFilterChange()">
+           <option value="">All Categories</option>
+        </select>
+
+    <select id="sort-select" onchange="handleFilterChange()">
+        <option value="name-asc">Name (A-Z)</option>
+        <option value="name-desc">Name (Z-A)</option>
+        <option value="price-asc">Price (Low-High)</option>
+        <option value="price-desc">Price (High-Low)</option>
+        <option value="quantity-asc">Quantity (Low-High)</option>
+        <option value="quantity-desc">Quantity (High-Low)</option>
+    </select>
+</div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="products-tbody">
+                <tr><td colspan="6">Loading...</td></tr>
+            </tbody>
+        </table>
+    </main>
+
+   
+    <div id="product-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 id="form-title">Add Product</h2>
+
+            <form id="product-form" onsubmit="handleProductFormSubmit(event)">
+                
+                <input type="hidden" id="editing-id">
+
+                <div class="form-group">
+                    <label for="product-name">Name</label>
+                    <input type="text" id="product-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-sku">SKU</label>
+                    <input type="text" id="product-sku" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-quantity">Quantity</label>
+                        <input type="number" id="product-quantity" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-price">Price</label>
+                        <input type="number" id="product-price" min="0.01" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-threshold">Low Stock Threshold</label>
+                        <input type="number" id="product-threshold" min="0" value="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-category">Category</label>
+                        <input type="text" id="product-category">
+                    </div>
+                </div>
+
+                <div id="form-error" class="error-message"></div>
+
+                <div class="modal-actions">
+                    <button type="button" onclick="closeProductForm()" class="btn-secondary">Cancel</button>
+                    <button type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+        requireAuth();
+         
+        (async function init() {
+    try {
+       const user = await api.get("/auth/me");
+       document.getElementById("user-email").textContent = user.email;
+       const roleBadge = document.getElementById("role-badge");
+       roleBadge.textContent = user.role;
+       roleBadge.className = `badge badge-${user.role}`;
+       roleBadge.style.display = "inline-block";
+
+if (user.role === "admin") {
+    document.getElementById("add-product-btn").style.display = "inline-block";
+}
+
+window.currentUserRole = user.role;
+
+    } catch (error) {
+        console.error("Failed to load user:", error);
+    }
+
+    await loadAndRenderProducts();
+})();
+
+
+     
+    </script>
+</body>
+</html>
