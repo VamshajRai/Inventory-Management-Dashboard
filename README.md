@@ -2,6 +2,24 @@
 
 A full-stack web application for small and medium-sized businesses to manage inventory, billing, and stock levels through a simple, intuitive interface.
 
+## Live Demo
+
+- **App:** https://inventory-management-dashboard-fawn.vercel.app
+
+
+> Note: the backend is hosted on Render's free tier, which spins down after 15 minutes of inactivity. The first request after a quiet period may take 30–50 seconds to respond while it wakes back up.
+
+## Screenshots
+![Register](screenshots/1.png)
+![Login](screenshots/2.png)
+![Dashboard](screenshots/3.png)
+![Product](screenshots/4.png)
+![Add_Product](screenshots/5.png)
+![Billing](screenshots/6.png)
+![Add_Billing](screenshots/7.png)
+![staff_product](screenshots/8.png)
+
+
 ## Features
 
 - **Secure Authentication** — JWT-based login with access + refresh tokens, password hashing via bcrypt
@@ -12,7 +30,7 @@ A full-stack web application for small and medium-sized businesses to manage inv
 - **Low-Stock Alerts** — Dashboard widget surfaces products at or below their reorder threshold
 - **Unpaid Invoices Widget** — Dashboard shows all pending invoices at a glance
 - **Search, Filter, Sort & CSV Export** — On the products table
-- **Responsive Dashboard UI** — Built with vanilla HTML/CSS/JS, 
+- **Responsive Dashboard UI** — Built with vanilla HTML/CSS/JS
 
 ## Tech Stack
 
@@ -24,6 +42,7 @@ A full-stack web application for small and medium-sized businesses to manage inv
 | ORM | SQLAlchemy |
 | Migrations | Alembic |
 | Auth | JWT (python-jose) + bcrypt (passlib) |
+| Hosting | Render (backend + DB), Vercel (frontend) |
 
 ## Project Structure
 
@@ -40,7 +59,6 @@ inventory-dashboard/
 │   │   ├── services/              # Business logic layer
 │   │   └── core/                  # Security (JWT/hashing) & auth dependencies
 │   ├── alembic/                   # Database migrations
-│   ├
 │   └── requirements.txt
 ├── frontend/
 │   ├── login.html / register.html
@@ -49,10 +67,9 @@ inventory-dashboard/
 │   ├── billing.html
 │   ├── css/
 │   └── js/
-
 ```
 
-## Getting Started
+## Getting Started (Local Development)
 
 ### Prerequisites
 
@@ -99,7 +116,7 @@ inventory-dashboard/
    uvicorn app.main:app --reload
    ```
 
-   API docs available at `http://127.0.0.1:8000/docs`
+   
 
 ### Frontend Setup
 
@@ -123,15 +140,6 @@ UPDATE users SET role = 'admin' WHERE email = 'your_email@example.com';
 | Delete products | ✅ | ❌ |
 | Create invoices (billing) | ✅ | ✅ |
 | View invoices | ✅ | ✅ |
-
-## Future Improvements
- 
-- Admin UI for managing user roles (currently requires direct database access)
-- Automated test suite (`backend/tests/` is currently empty placeholders)
-- Move refresh tokens to httpOnly cookies instead of `localStorage`, and tighten CORS before deploying
-- PDF export for individual invoices, and email notifications for low-stock/unpaid invoices
-- Docker + CI/CD setup for easier local setup and deployment
-
 
 ## License
 
